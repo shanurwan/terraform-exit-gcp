@@ -1,0 +1,36 @@
+# DRILL ONLY (never merged): what a pull request can and cannot reach.
+name: drill-pr-apply
+on: pull_request
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  apply-identity-without-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.APPLY_SA }}
+          token_format: access_token
+      - run: echo "RESULT apply token from a PR job = ${{ steps.auth.outcome }} (want failure)"
+  claim-production-environment:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "RESULT this job ran in production from a PR branch (want it never to start)"
+  plan-identity-writes-state:
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.PLAN_SA }}
+          token_format: access_token
+      - run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer ${{ steps.auth.outputs.access_token }}" \
+            --data-binary "{}" "https://storage.googleapis.com/upload/storage/v1/b/${{ vars.STATE_BUCKET }}/o?uploadType=media&name=estate/prod/default.tfstate")
+          echo "RESULT plan identity overwriting state = HTTP $code (want 403)"
