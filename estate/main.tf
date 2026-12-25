@@ -119,7 +119,7 @@ resource "google_cloud_run_v2_service" "api" {
   template {
     service_account = google_service_account.api.email
     scaling {
-      max_instance_count = 4
+      max_instance_count = 3
     }
     containers {
       image = var.api_image
@@ -136,4 +136,9 @@ resource "google_cloud_run_v2_service_iam_member" "frontend_invoker" {
   location = google_cloud_run_v2_service.api.location
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.frontend.email}"
+}
+
+# Scratch topic for the allow-destroy drill; removed again by the next PR.
+resource "google_pubsub_topic" "scratch" {
+  name = "scratch"
 }

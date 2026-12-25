@@ -5,6 +5,9 @@ name: terraform
 
 on:
   pull_request:
+    # labeled/unlabeled: adding allow-destroy re-plans with the new label.
+    # A plain re-run would reuse the old event and the old labels.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
     paths: ["estate/**", "policy/**", "scripts/**", ".github/workflows/terraform.yml"]
   push:
     branches: [main]
@@ -81,6 +84,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      pull-requests: read # read the merged PR's labels
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
