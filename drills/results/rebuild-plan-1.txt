@@ -105,7 +105,7 @@ Terraform will perform the following actions:
             },
         ]
         create_time             = "2026-12-25T20:24:04.503399Z"
-        creator                 = "wannurshafiqah18@gmail.com"
+        creator                 = "<operator>"
         custom_audiences        = []
         default_uri_disabled    = false
         delete_time             = null
@@ -126,7 +126,7 @@ Terraform will perform the following actions:
         ingress                 = "INGRESS_TRAFFIC_ALL"
         invoker_iam_disabled    = false
         labels                  = {}
-        last_modifier           = "wannurshafiqah18@gmail.com"
+        last_modifier           = "<operator>"
         latest_created_revision = "projects/wan-lab-1225-6268/locations/europe-west2/services/api/revisions/api-00001-tdq"
         latest_ready_revision   = "projects/wan-lab-1225-6268/locations/europe-west2/services/api/revisions/api-00001-tdq"
         launch_stage            = "GA"
