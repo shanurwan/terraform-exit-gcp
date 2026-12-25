@@ -1,0 +1,108 @@
+Acquiring state lock. This may take a few moments...
+google_service_account.frontend: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_service_account.api: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_pubsub_topic.events: Refreshing state... [id=projects/wan-lab-1225-6268/topics/events]
+google_secret_manager_secret.db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url]
+google_artifact_registry_repository.app: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/repositories/app]
+google_project_iam_member.api_logs: Refreshing state... [id=wan-lab-1225-6268/roles/logging.logWriter/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_secret_manager_secret_iam_member.api_db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url/roles/secretmanager.secretAccessor/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service.api: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api]
+google_cloud_run_v2_service_iam_member.frontend_invoker: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api/roles/run.invoker/serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # google_pubsub_subscription.events_worker will be created
+  + resource "google_pubsub_subscription" "events_worker" {
+      + ack_deadline_seconds       = 60
+      + deletion_policy            = "DELETE"
+      + effective_labels           = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      + id                         = (known after apply)
+      + message_retention_duration = "604800s"
+      + name                       = "events-worker"
+      + project                    = "wan-lab-1225-6268"
+      + terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      + topic                      = "projects/wan-lab-1225-6268/topics/events"
+
+      + dead_letter_policy {
+          + dead_letter_topic     = (known after apply)
+          + max_delivery_attempts = 10
+        }
+
+      + expiration_policy (known after apply)
+
+      + retry_policy {
+          + maximum_backoff = "600s"
+          + minimum_backoff = "10s"
+        }
+    }
+
+  # google_pubsub_topic.events_dlq will be created
+  + resource "google_pubsub_topic" "events_dlq" {
+      + deletion_policy  = "DELETE"
+      + effective_labels = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      + id               = (known after apply)
+      + name             = "events-dlq"
+      + project          = "wan-lab-1225-6268"
+      + terraform_labels = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+
+      + message_storage_policy (known after apply)
+    }
+
+  # google_storage_bucket.uploads will be created
+  + resource "google_storage_bucket" "uploads" {
+      + deletion_policy             = "DELETE"
+      + effective_labels            = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + location                    = "EUROPE-WEST2"
+      + name                        = "wan-lab-1225-6268-uploads"
+      + project                     = (known after apply)
+      + project_number              = (known after apply)
+      + public_access_prevention    = "enforced"
+      + rpo                         = (known after apply)
+      + self_link                   = (known after apply)
+      + storage_class               = "STANDARD"
+      + terraform_labels            = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      + time_created                = (known after apply)
+      + uniform_bucket_level_access = true
+      + updated                     = (known after apply)
+      + url                         = (known after apply)
+
+      + soft_delete_policy (known after apply)
+
+      + versioning {
+          + enabled = true
+        }
+
+      + website (known after apply)
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

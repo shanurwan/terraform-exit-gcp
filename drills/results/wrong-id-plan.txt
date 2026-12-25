@@ -1,0 +1,478 @@
+Acquiring state lock. This may take a few moments...
+google_pubsub_topic.events: Preparing import... [id=projects/wan-lab-1225-6268/topics/events]
+google_artifact_registry_repository.app: Preparing import... [id=projects/wan-lab-1225-6268/locations/europe-west2/repositories/app]
+google_service_account.api: Preparing import... [id=projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_secret_manager_secret.db_url: Preparing import... [id=projects/wan-lab-1225-6268/secrets/db-url]
+google_service_account.frontend: Preparing import... [id=projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_storage_bucket.uploads: Preparing import... [id=wan-lab-1225-6268-uploads-v1]
+google_pubsub_topic.events_dlq: Preparing import... [id=projects/wan-lab-1225-6268/topics/events-dlq]
+google_service_account.api: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_storage_bucket.uploads: Refreshing state... [id=wan-lab-1225-6268-uploads-v1]
+google_secret_manager_secret.db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url]
+google_artifact_registry_repository.app: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/repositories/app]
+google_pubsub_topic.events: Refreshing state... [id=projects/wan-lab-1225-6268/topics/events]
+google_pubsub_topic.events_dlq: Refreshing state... [id=projects/wan-lab-1225-6268/topics/events-dlq]
+google_service_account.frontend: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_pubsub_subscription.events_worker: Preparing import... [id=projects/wan-lab-1225-6268/subscriptions/events-worker]
+google_pubsub_subscription.events_worker: Refreshing state... [id=projects/wan-lab-1225-6268/subscriptions/events-worker]
+google_project_iam_member.api_logs: Preparing import... [id=wan-lab-1225-6268 roles/logging.logWriter serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_secret_manager_secret_iam_member.api_db_url: Preparing import... [id=projects/wan-lab-1225-6268/secrets/db-url roles/secretmanager.secretAccessor serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service.api: Preparing import... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api]
+google_cloud_run_v2_service.api: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api]
+google_secret_manager_secret_iam_member.api_db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url/roles/secretmanager.secretAccessor/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_project_iam_member.api_logs: Refreshing state... [id=wan-lab-1225-6268/roles/logging.logWriter/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service_iam_member.frontend_invoker: Preparing import... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api roles/run.invoker serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service_iam_member.frontend_invoker: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api/roles/run.invoker/serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # google_artifact_registry_repository.app will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/locations/europe-west2/repositories/app")
+  ~ resource "google_artifact_registry_repository" "app" {
+        cleanup_policy_dry_run = false
+        create_time            = "2026-12-25T20:23:59.467410Z"
+        deletion_policy        = "DELETE"
+        description            = "API images"
+        effective_labels       = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        format                 = "DOCKER"
+        id                     = "projects/wan-lab-1225-6268/locations/europe-west2/repositories/app"
+        kms_key_name           = null
+        labels                 = {}
+        location               = "europe-west2"
+        mode                   = "STANDARD_REPOSITORY"
+        name                   = "app"
+        project                = "wan-lab-1225-6268"
+        registry_uri           = "europe-west2-docker.pkg.dev/wan-lab-1225-6268/app"
+        repository_id          = "app"
+      ~ terraform_labels       = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+        update_time            = "2026-12-25T20:23:59.467410Z"
+
+        cleanup_policies {
+            action = "KEEP"
+            id     = "keep-recent"
+
+            most_recent_versions {
+                keep_count            = 20
+                package_name_prefixes = []
+            }
+        }
+
+        vulnerability_scanning_config {
+            enablement_config       = null
+            enablement_state        = "SCANNING_DISABLED"
+            enablement_state_reason = "API containerscanning.googleapis.com is not enabled."
+        }
+    }
+
+  # google_cloud_run_v2_service.api will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/locations/europe-west2/services/api")
+  ~ resource "google_cloud_run_v2_service" "api" {
+        annotations             = {}
+        client                  = null
+        client_version          = null
+        conditions              = [
+            {
+                execution_reason     = null
+                last_transition_time = "2026-12-25T20:24:10.680500Z"
+                message              = null
+                reason               = null
+                revision_reason      = null
+                severity             = null
+                state                = "CONDITION_SUCCEEDED"
+                type                 = "RoutesReady"
+            },
+            {
+                execution_reason     = null
+                last_transition_time = "2026-12-25T20:24:05.970951Z"
+                message              = null
+                reason               = null
+                revision_reason      = null
+                severity             = null
+                state                = "CONDITION_SUCCEEDED"
+                type                 = "ConfigurationsReady"
+            },
+        ]
+        create_time             = "2026-12-25T20:24:04.503399Z"
+        creator                 = "wannurshafiqah18@gmail.com"
+        custom_audiences        = []
+        default_uri_disabled    = false
+        delete_time             = null
+        deletion_policy         = "DELETE"
+      ~ deletion_protection     = true -> false
+        description             = null
+        effective_annotations   = {}
+        effective_labels        = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        etag                    = "\"COShu9kGENiEhfAB/cHJvamVjdHMvd2FuLWxhYi0xMjI1LTYyNjgvbG9jYXRpb25zL2V1cm9wZS13ZXN0Mi9zZXJ2aWNlcy9hcGk\""
+        expire_time             = null
+        generation              = "1"
+        iap_enabled             = false
+        id                      = "projects/wan-lab-1225-6268/locations/europe-west2/services/api"
+        ingress                 = "INGRESS_TRAFFIC_ALL"
+        invoker_iam_disabled    = false
+        labels                  = {}
+        last_modifier           = "wannurshafiqah18@gmail.com"
+        latest_created_revision = "projects/wan-lab-1225-6268/locations/europe-west2/services/api/revisions/api-00001-tdq"
+        latest_ready_revision   = "projects/wan-lab-1225-6268/locations/europe-west2/services/api/revisions/api-00001-tdq"
+        launch_stage            = "GA"
+        location                = "europe-west2"
+        name                    = "api"
+        observed_generation     = "1"
+        project                 = "wan-lab-1225-6268"
+        reconciling             = false
+        terminal_condition      = [
+            {
+                execution_reason     = null
+                last_transition_time = "2026-12-25T20:24:10.727366Z"
+                message              = null
+                reason               = null
+                revision_reason      = null
+                severity             = null
+                state                = "CONDITION_SUCCEEDED"
+                type                 = "Ready"
+            },
+        ]
+      ~ terraform_labels        = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+        traffic_statuses        = [
+            {
+                percent  = 100
+                revision = "api-00001-tdq"
+                tag      = null
+                type     = "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+                uri      = null
+            },
+        ]
+        uid                     = "80da21d3-159b-4e46-9998-b4a6547699cf"
+        update_time             = "2026-12-25T20:24:04.503399Z"
+        uri                     = "https://api-2ting4dxpa-nw.a.run.app"
+        urls                    = [
+            "https://api-663702730684.europe-west2.run.app",
+            "https://api-2ting4dxpa-nw.a.run.app",
+        ]
+
+        scaling {
+            manual_instance_count = 0
+            max_instance_count    = 20
+            min_instance_count    = 0
+            scaling_mode          = null
+        }
+
+        template {
+            annotations                      = {}
+            encryption_key                   = null
+            execution_environment            = null
+            gpu_zonal_redundancy_disabled    = false
+            health_check_disabled            = false
+            labels                           = {}
+            max_instance_request_concurrency = 80
+            revision                         = null
+            service_account                  = "api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+            session_affinity                 = false
+            timeout                          = "300s"
+
+            containers {
+                args             = []
+                base_image_uri   = null
+                build_info       = []
+                command          = []
+                depends_on       = []
+                image            = "us-docker.pkg.dev/cloudrun/container/hello"
+                name             = null
+                sandbox_launcher = false
+                working_dir      = null
+
+                env {
+                    name  = "EVENTS_TOPIC"
+                    value = "projects/wan-lab-1225-6268/topics/events"
+                }
+
+                ports {
+                    container_port = 8080
+                    name           = "http1"
+                }
+
+                resources {
+                    cpu_idle          = true
+                    limits            = {
+                        "cpu"    = "1000m"
+                        "memory" = "512Mi"
+                    }
+                    startup_cpu_boost = false
+                }
+
+                startup_probe {
+                    failure_threshold     = 1
+                    initial_delay_seconds = 0
+                    period_seconds        = 240
+                    timeout_seconds       = 240
+
+                    tcp_socket {
+                        port = 8080
+                    }
+                }
+            }
+
+            scaling {
+                max_instance_count = 3
+                min_instance_count = 0
+            }
+        }
+
+        traffic {
+            percent  = 100
+            revision = null
+            tag      = null
+            type     = "TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST"
+        }
+    }
+
+  # google_cloud_run_v2_service_iam_member.frontend_invoker will be imported
+    resource "google_cloud_run_v2_service_iam_member" "frontend_invoker" {
+        etag     = "BwZjexvnBX4="
+        id       = "projects/wan-lab-1225-6268/locations/europe-west2/services/api/roles/run.invoker/serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        location = "europe-west2"
+        member   = "serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        name     = "projects/wan-lab-1225-6268/locations/europe-west2/services/api"
+        project  = "wan-lab-1225-6268"
+        role     = "roles/run.invoker"
+    }
+
+  # google_project_iam_member.api_logs will be imported
+    resource "google_project_iam_member" "api_logs" {
+        etag    = "BwZjexscPtI="
+        id      = "wan-lab-1225-6268/roles/logging.logWriter/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        member  = "serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        project = "wan-lab-1225-6268"
+        role    = "roles/logging.logWriter"
+    }
+
+  # google_pubsub_subscription.events_worker will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/subscriptions/events-worker")
+  ~ resource "google_pubsub_subscription" "events_worker" {
+        ack_deadline_seconds         = 60
+        deletion_policy              = "DELETE"
+        effective_labels             = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        enable_exactly_once_delivery = false
+        enable_message_ordering      = false
+        filter                       = null
+        id                           = "projects/wan-lab-1225-6268/subscriptions/events-worker"
+        labels                       = {}
+        message_retention_duration   = "604800s"
+        name                         = "events-worker"
+        project                      = "wan-lab-1225-6268"
+        retain_acked_messages        = false
+      ~ terraform_labels             = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+        topic                        = "projects/wan-lab-1225-6268/topics/events"
+
+        dead_letter_policy {
+            dead_letter_topic     = "projects/wan-lab-1225-6268/topics/events-dlq"
+            max_delivery_attempts = 10
+        }
+
+        expiration_policy {
+            ttl = "2678400s"
+        }
+
+        retry_policy {
+            maximum_backoff = "600s"
+            minimum_backoff = "10s"
+        }
+    }
+
+  # google_pubsub_topic.events will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/topics/events")
+  ~ resource "google_pubsub_topic" "events" {
+        deletion_policy            = "DELETE"
+        effective_labels           = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        id                         = "projects/wan-lab-1225-6268/topics/events"
+        kms_key_name               = null
+        labels                     = {}
+        message_retention_duration = null
+        name                       = "events"
+        project                    = "wan-lab-1225-6268"
+      ~ terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+    }
+
+  # google_pubsub_topic.events_dlq will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/topics/events-dlq")
+  ~ resource "google_pubsub_topic" "events_dlq" {
+        deletion_policy            = "DELETE"
+        effective_labels           = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        id                         = "projects/wan-lab-1225-6268/topics/events-dlq"
+        kms_key_name               = null
+        labels                     = {}
+        message_retention_duration = null
+        name                       = "events-dlq"
+        project                    = "wan-lab-1225-6268"
+      ~ terraform_labels           = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+    }
+
+  # google_secret_manager_secret.db_url will be updated in-place
+  # (imported from "projects/wan-lab-1225-6268/secrets/db-url")
+  ~ resource "google_secret_manager_secret" "db_url" {
+        annotations           = {}
+        create_time           = "2026-12-25T20:23:47.843045Z"
+        deletion_policy       = "DELETE"
+        deletion_protection   = false
+        effective_annotations = {}
+        effective_labels      = {
+            "goog-terraform-provisioned" = "true"
+            "managed-by"                 = "terraform"
+            "stack"                      = "estate"
+        }
+        expire_time           = null
+        id                    = "projects/wan-lab-1225-6268/secrets/db-url"
+        labels                = {}
+        name                  = "projects/663702730684/secrets/db-url"
+        project               = "wan-lab-1225-6268"
+        secret_id             = "db-url"
+      ~ terraform_labels      = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+        version_aliases       = {}
+        version_destroy_ttl   = null
+
+        replication {
+            auto {
+            }
+        }
+    }
+
+  # google_secret_manager_secret_iam_member.api_db_url will be imported
+    resource "google_secret_manager_secret_iam_member" "api_db_url" {
+        etag      = "BwZjexrjCPw="
+        id        = "projects/wan-lab-1225-6268/secrets/db-url/roles/secretmanager.secretAccessor/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        member    = "serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        project   = "wan-lab-1225-6268"
+        role      = "roles/secretmanager.secretAccessor"
+        secret_id = "projects/wan-lab-1225-6268/secrets/db-url"
+    }
+
+  # google_service_account.api will be imported
+    resource "google_service_account" "api" {
+        account_id      = "api-runtime"
+        deletion_policy = "DELETE"
+        description     = null
+        disabled        = false
+        display_name    = "API runtime"
+        email           = "api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        id              = "projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        member          = "serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        name            = "projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com"
+        project         = "wan-lab-1225-6268"
+        unique_id       = "106437469085603720358"
+    }
+
+  # google_service_account.frontend will be imported
+    resource "google_service_account" "frontend" {
+        account_id      = "frontend"
+        deletion_policy = "DELETE"
+        description     = null
+        disabled        = false
+        display_name    = "Frontend, the only caller of the API"
+        email           = "frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        id              = "projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        member          = "serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        name            = "projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com"
+        project         = "wan-lab-1225-6268"
+        unique_id       = "116411432292153024201"
+    }
+
+  # google_storage_bucket.uploads must be replaced
+  # (imported from "wan-lab-1225-6268-uploads-v1")
+  # Warning: this will destroy the imported resource
+-/+ resource "google_storage_bucket" "uploads" {
+      - default_event_based_hold    = false -> null
+        deletion_policy             = "DELETE"
+      ~ effective_labels            = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      - enable_object_retention     = false -> null
+        force_destroy               = false
+      ~ id                          = "wan-lab-1225-6268-uploads-v1" -> (known after apply)
+      - labels                      = {} -> null
+        location                    = "EUROPE-WEST2"
+      ~ name                        = "wan-lab-1225-6268-uploads-v1" -> "wan-lab-1225-6268-uploads" # forces replacement
+      ~ project                     = "wan-lab-1225-6268" -> (known after apply)
+      ~ project_number              = 663702730684 -> (known after apply)
+        public_access_prevention    = "enforced"
+      - requester_pays              = false -> null
+      + rpo                         = (known after apply)
+      ~ self_link                   = "https://www.googleapis.com/storage/v1/b/wan-lab-1225-6268-uploads-v1" -> (known after apply)
+        storage_class               = "STANDARD"
+      ~ terraform_labels            = {
+          + "goog-terraform-provisioned" = "true"
+          + "managed-by"                 = "terraform"
+          + "stack"                      = "estate"
+        }
+      ~ time_created                = "2026-12-25T20:32:27.407Z" -> (known after apply)
+        uniform_bucket_level_access = true
+      ~ updated                     = "2026-12-25T20:32:27.407Z" -> (known after apply)
+      ~ url                         = "gs://wan-lab-1225-6268-uploads-v1" -> (known after apply)
+
+      - hierarchical_namespace {
+          - enabled = false -> null
+        }
+
+      ~ soft_delete_policy (known after apply)
+      - soft_delete_policy {
+          - effective_time             = "2026-12-25T20:32:27.407Z" -> null
+          - retention_duration_seconds = 604800 -> null
+        }
+
+      + versioning {
+          + enabled = true
+        }
+
+      ~ website (known after apply)
+    }
+
+Plan: 12 to import, 1 to add, 6 to change, 1 to destroy.

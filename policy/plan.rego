@@ -61,13 +61,32 @@ deny contains msg if {
   msg := sprintf("%s must set public_access_prevention = \"enforced\".", [rc.address])
 }
 
-# During an import rebuild the goal is a plan with no changes. An import that
-# also updates the resource means the code and the real resource differ:
-# warn, so the reviewer reads that diff before merging.
+# During an import rebuild the goal is a plan with no changes. After an
+# import the Google provider always shows two fields as changed that exist
+# only in Terraform state: terraform_labels (not filled in on import) and
+# deletion_protection (defaults to true on import). Applying those touches
+# state, not the resource. Any other changed field means the code and the
+# real resource differ: warn, so the reviewer reads that diff before merging.
+state_only_fields := {"terraform_labels", "deletion_protection"}
+
+changed_fields(rc) := {k |
+  some k, v in rc.change.after
+  v != object.get(rc.change.before, k, null)
+}
+
+warn contains msg if {
+  some rc in changes
+  rc.change.importing
+  "update" in rc.change.actions
+  real := changed_fields(rc) - state_only_fields
+  count(real) > 0
+  msg := sprintf("%s is imported AND changed in %v. Make the code match the resource first.", [rc.address, sort(real)])
+}
+
 warn contains msg if {
   some rc in changes
   rc.change.importing
   some a in rc.change.actions
-  a in {"update", "delete", "create"}
-  msg := sprintf("%s is imported AND changed (%v). Make the code match the resource first.", [rc.address, rc.change.actions])
+  a in {"delete", "create"}
+  msg := sprintf("%s is imported AND %v. The import ID is probably wrong.", [rc.address, rc.change.actions])
 }

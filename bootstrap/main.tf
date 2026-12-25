@@ -91,6 +91,20 @@ resource "google_project_iam_member" "apply_roles" {
   member   = "serviceAccount:${google_service_account.apply.email}"
 }
 
+# Storage admin for the estate's buckets, but never for the state or records
+# buckets. Without this condition the apply identity could delete its own
+# apply records (drill E found exactly that: HTTP 204 on the delete).
+resource "google_project_iam_member" "apply_storage" {
+  project = var.project_id
+  role    = "roles/storage.admin"
+  member  = "serviceAccount:${google_service_account.apply.email}"
+
+  condition {
+    title      = "not-state-or-records"
+    expression = "!(resource.name.startsWith(\"projects/_/buckets/${google_storage_bucket.state.name}\") || resource.name.startsWith(\"projects/_/buckets/${google_storage_bucket.records.name}\"))"
+  }
+}
+
 # State access: plan can only read, so a pull request can never write or
 # delete state. PR plans run with -lock=false for that reason (ADR-0001).
 # Apply reads, writes and takes the lock.

@@ -1,0 +1,18 @@
+Acquiring state lock. This may take a few moments...
+google_service_account.frontend: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_service_account.api: Refreshing state... [id=projects/wan-lab-1225-6268/serviceAccounts/api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_secret_manager_secret.db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url]
+google_pubsub_topic.events_dlq: Refreshing state... [id=projects/wan-lab-1225-6268/topics/events-dlq]
+google_pubsub_topic.events: Refreshing state... [id=projects/wan-lab-1225-6268/topics/events]
+google_artifact_registry_repository.app: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/repositories/app]
+google_storage_bucket.uploads: Refreshing state... [id=wan-lab-1225-6268-uploads]
+google_pubsub_subscription.events_worker: Refreshing state... [id=projects/wan-lab-1225-6268/subscriptions/events-worker]
+google_secret_manager_secret_iam_member.api_db_url: Refreshing state... [id=projects/wan-lab-1225-6268/secrets/db-url/roles/secretmanager.secretAccessor/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service.api: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api]
+google_project_iam_member.api_logs: Refreshing state... [id=wan-lab-1225-6268/roles/logging.logWriter/serviceAccount:api-runtime@wan-lab-1225-6268.iam.gserviceaccount.com]
+google_cloud_run_v2_service_iam_member.frontend_invoker: Refreshing state... [id=projects/wan-lab-1225-6268/locations/europe-west2/services/api/roles/run.invoker/serviceAccount:frontend@wan-lab-1225-6268.iam.gserviceaccount.com]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
