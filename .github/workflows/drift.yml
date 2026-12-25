@@ -1,0 +1,65 @@
+# HCP Terraform ran drift detection for us. This replaces it on purpose:
+# a read-only plan every morning before UK working hours, and an issue when
+# the real estate no longer matches the code.
+name: drift
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5" # 06:00 UTC, weekdays
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+
+env:
+  PROJECT_ID: ${{ vars.PROJECT_ID }}
+  STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+  RECORDS_BUCKET: ${{ vars.RECORDS_BUCKET }}
+  RUN_CONTEXT: ci
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.PLAN_SA }}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Plan without changing anything
+        id: plan
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          TF_VAR_project_id: ${{ vars.PROJECT_ID }}
+        working-directory: estate
+        run: |
+          terraform init -backend-config="bucket=$STATE_BUCKET" >/dev/null
+          set +e
+          terraform plan -lock=false -detailed-exitcode -no-color > drift.txt
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Open or update the drift issue
+        if: steps.plan.outputs.rc == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The live estate differs from main ($(date -u +%F))."
+            echo '```'
+            grep -E '^\s+[#~+-]|^Plan:' estate/drift.txt | head -n 80
+            echo '```'
+          } > body.md
+          N=$(gh issue list --label drift --state open --json number --jq '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --body-file body.md
+          else gh issue create --title "Drift in estate" --label drift --body-file body.md; fi
+      - name: Fail on plan error
+        if: steps.plan.outputs.rc == '1'
+        run: cat estate/drift.txt; exit 1
