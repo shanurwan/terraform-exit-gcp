@@ -1,0 +1,110 @@
+# Plan on pull request, apply on merge. The workflow only installs tools,
+# gets a short-lived token and calls scripts/tf.sh, so the same steps can run
+# from a laptop when GitHub Actions is down.
+name: terraform
+
+on:
+  pull_request:
+    paths: ["estate/**", "policy/**", "scripts/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["estate/**", "policy/**", "scripts/**", ".github/workflows/terraform.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-estate
+  cancel-in-progress: false # never cancel an apply halfway
+
+env:
+  PROJECT_ID: ${{ vars.PROJECT_ID }}
+  STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+  RECORDS_BUCKET: ${{ vars.RECORDS_BUCKET }}
+  RUN_CONTEXT: ci
+  TF_VERSION: 1.17.3
+  CONFTEST_VERSION: 0.71.1
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for Workload Identity Federation
+      pull-requests: write # plan summary comment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Install conftest
+        run: |
+          curl -sSL "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" | tar xz conftest
+          sudo mv conftest /usr/local/bin/
+      - name: Policy unit tests
+        run: conftest verify --policy policy
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.PLAN_SA }}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Plan and policy check
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          ALLOW_DESTROY: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destroy') }}
+        run: scripts/tf.sh plan estate 2>&1 | tee plan-output.txt
+      - name: Comment plan summary
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo '### terraform plan (estate)'
+            echo '```'
+            grep -E '^(Plan:|No changes\.|FAIL|WARN|[0-9]+ tests)' plan-output.txt || tail -n 20 plan-output.txt
+            echo '```'
+            echo "Full plan: run ${{ github.run_id }}"
+          } > comment.md
+          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md --edit-last || \
+          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md
+
+  apply:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The environment allows the main branch only. Its name is in the OIDC
+    # token subject, which is the only subject the apply identity trusts.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: Install conftest
+        run: |
+          curl -sSL "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" | tar xz conftest
+          sudo mv conftest /usr/local/bin/
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.APPLY_SA }}
+          token_format: access_token
+          access_token_lifetime: 1800s
+      - name: Plan, policy check, apply, state copy
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          # A merged PR that deletes something needs the allow-destroy label on
+          # the merged PR; look it up instead of trusting the push event.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LABELS=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0].labels[].name' 2>/dev/null || true)
+          if grep -qx allow-destroy <<<"$LABELS"; then export ALLOW_DESTROY=true; fi
+          scripts/tf.sh apply estate
