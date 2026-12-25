@@ -59,7 +59,11 @@ jobs:
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           ALLOW_DESTROY: ${{ contains(github.event.pull_request.labels.*.name, 'allow-destroy') }}
-        run: scripts/tf.sh plan estate 2>&1 | tee plan-output.txt
+        # pipefail: without it the exit code of tee hides a policy failure
+        # and the check goes green (found by the allow-destroy drill).
+        run: |
+          set -o pipefail
+          scripts/tf.sh plan estate 2>&1 | tee plan-output.txt
       - name: Comment plan summary
         if: always()
         env:
