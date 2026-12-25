@@ -7,8 +7,13 @@ variable "region" {
   default = "europe-west2" # London
 }
 
-variable "github_repository" {
-  description = "owner/name of the only repository allowed to use the pool"
+variable "github_repository_id" {
+  description = "numeric ID of the only repository allowed to use the pool (gh api repos/OWNER/NAME --jq .id)"
+  type        = string
+}
+
+variable "github_owner_id" {
+  description = "numeric ID of the repository owner"
   type        = string
 }
 

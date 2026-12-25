@@ -125,22 +125,28 @@ resource "google_iam_workload_identity_pool" "github" {
   display_name              = "GitHub Actions"
 }
 
-# Only tokens from this one repository are accepted at all.
+# Only tokens from this one repository are accepted at all. The check uses
+# the numeric repository and owner IDs, not the name: a deleted repository's
+# name can be registered again by someone else, its ID cannot.
 resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github-actions"
   display_name                       = "GitHub Actions OIDC"
 
   attribute_mapping = {
-    "google.subject"         = "assertion.sub"
-    "attribute.repository"   = "assertion.repository"
+    "google.subject"          = "assertion.sub"
+    "attribute.repository"    = "assertion.repository"
+    "attribute.repository_id" = "assertion.repository_id"
+    # "<repository id>:<environment>", or "<repository id>:none" for jobs
+    # without an environment. Apply trusts only "<id>:production".
+    "attribute.repo_env"     = "assertion.repository_id + ':' + (has(assertion.environment) ? assertion.environment : 'none')"
     "attribute.ref"          = "assertion.ref"
     "attribute.event_name"   = "assertion.event_name"
     "attribute.environment"  = "assertion.environment"
     "attribute.workflow_ref" = "assertion.job_workflow_ref"
   }
 
-  attribute_condition = "assertion.repository == '${var.github_repository}'"
+  attribute_condition = "assertion.repository_id == '${var.github_repository_id}' && assertion.repository_owner_id == '${var.github_owner_id}'"
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
@@ -155,16 +161,19 @@ locals {
 resource "google_service_account_iam_member" "plan_wif" {
   service_account_id = google_service_account.plan.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/${local.pool}/attribute.repository/${var.github_repository}"
+  member             = "principalSet://iam.googleapis.com/${local.pool}/attribute.repository_id/${var.github_repository_id}"
 }
 
-# Only a job running in the protected "production" environment may apply.
-# GitHub puts "environment:production" in the token subject only for jobs
-# that declare that environment, and the environment allows main only.
+# Only a job running in the "production" environment may apply. GitHub sets
+# the environment claim only for jobs that declare that environment, and the
+# environment allows the main branch only. This binds on attributes, not on
+# the token subject: GitHub now issues immutable subjects
+# ("repo:owner@<id>/name@<id>:...") for new repositories, so a binding
+# written against "repo:owner/name:environment:production" never matches.
 resource "google_service_account_iam_member" "apply_wif" {
   service_account_id = google_service_account.apply.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:production"
+  member             = "principalSet://iam.googleapis.com/${local.pool}/attribute.repo_env/${var.github_repository_id}:production"
 }
 
 # --- Break-glass -------------------------------------------------------------
