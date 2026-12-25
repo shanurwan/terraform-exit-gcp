@@ -12,6 +12,7 @@ Each drill ran against the real estate in a test GCP project on 25 December 2026
 | E | Break-glass from a laptop | `tf.sh apply` without `BREAK_GLASS_REASON`: refused, exit 2. Impersonating the apply identity without a grant: `PERMISSION_DENIED`. With a one-hour conditional grant: apply ran, record and state copy written, grant removed afterwards (0 token-creator bindings left). |
 | F | Drift | Ack deadline changed by hand from 60 to 30: the morning plan opened an issue with the diff. A label added by hand was **not** reported. |
 | G | A real change end to end | PR raising Cloud Run max instances 3 to 4: plan comment "0 to add, 1 to change, 0 to destroy", merged, applied by CI with no stored credential. Live value: 4. |
+| H | An intended delete | PR removing a topic: policy failed the plan. Adding `allow-destroy` started a fresh plan, which passed. After merge the apply job read the label from the merged PR itself, applied "1 destroyed", and wrote a record and a state copy. |
 
 ## What the drills changed in the design
 
@@ -19,3 +20,4 @@ Each drill ran against the real estate in a test GCP project on 25 December 2026
 - **The apply identity could delete its own records (drill E).** Project-wide `roles/storage.admin` reached the records bucket, and a delete returned HTTP 204. Object versioning kept the record, so it was restored. `storage.admin` now carries a condition that excludes the state and records buckets. After the change: delete record 403, create record 200, delete state bucket 403, estate bucket still managed.
 - **State-only diffs after import (drill B).** After an import the Google provider always shows `terraform_labels` (not filled in on import) and `deletion_protection` (defaults to true) as changed. Applying them touches state only. The policy now stays quiet when those are the only changed fields, and warns on any other field.
 - **Labels are invisible to drift detection (drill F).** Since Google provider v5, `labels` only manages the keys in code, so a label added by hand never appears in a plan. If labels matter (cost allocation, data classification), check `effective_labels` separately or enforce them with an organisation policy.
+- **A failing policy showed a green check (drill H).** The plan step piped `tf.sh` through `tee`, and GitHub runs `run:` steps without `pipefail`, so the step took the exit code of `tee`. The PR comment said FAIL while the check passed. The step now sets `-o pipefail`, and the same PR then showed a failing check until the label was added.
