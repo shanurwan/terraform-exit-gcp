@@ -25,7 +25,6 @@ variable "apply_roles" {
     "roles/artifactregistry.admin",
     "roles/pubsub.admin",
     "roles/secretmanager.admin",
-    "roles/storage.admin",
     "roles/iam.serviceAccountAdmin",
     "roles/iam.serviceAccountUser",
     "roles/resourcemanager.projectIamAdmin",

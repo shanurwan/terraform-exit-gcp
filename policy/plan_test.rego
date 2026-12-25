@@ -42,5 +42,14 @@ test_clean_import_no_warning if {
 }
 
 test_import_with_update_warns if {
-  count(warn) == 1 with input as {"resource_changes": [object.union(rc("google_pubsub_topic", ["update"], {}), {"change": {"actions": ["update"], "after": {}, "importing": {"id": "projects/p/topics/events"}}})]}
+  count(warn) == 1 with input as {"resource_changes": [imported_update({"name": "a"}, {"name": "b"})]}
 }
+
+test_import_with_state_only_update_is_quiet if {
+  count(warn) == 0 with input as {"resource_changes": [imported_update(
+    {"name": "a", "terraform_labels": {}, "deletion_protection": true},
+    {"name": "a", "terraform_labels": {"stack": "estate"}, "deletion_protection": false},
+  )]}
+}
+
+imported_update(before, after) := {"address": "google_pubsub_topic.x", "mode": "managed", "type": "google_pubsub_topic", "change": {"actions": ["update"], "before": before, "after": after, "importing": {"id": "projects/p/topics/x"}}}
