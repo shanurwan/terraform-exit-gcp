@@ -138,7 +138,3 @@ resource "google_cloud_run_v2_service_iam_member" "frontend_invoker" {
   member   = "serviceAccount:${google_service_account.frontend.email}"
 }
 
-# Scratch topic for the allow-destroy drill; removed again by the next PR.
-resource "google_pubsub_topic" "scratch" {
-  name = "scratch"
-}
