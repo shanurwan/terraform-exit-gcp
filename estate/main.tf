@@ -119,7 +119,7 @@ resource "google_cloud_run_v2_service" "api" {
   template {
     service_account = google_service_account.api.email
     scaling {
-      max_instance_count = 3
+      max_instance_count = 4
     }
     containers {
       image = var.api_image
